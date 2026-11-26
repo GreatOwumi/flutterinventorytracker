@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'merchant_map_screen.dart';
+
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../services/product_service.dart';
@@ -197,6 +199,17 @@ class _ProductListScreenState extends State<ProductListScreen> {
       appBar: AppBar(
         title: const Text('Inventory Tracker'),
         actions: [
+          IconButton(
+            tooltip: 'Merchant map',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () {
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => const MerchantMapScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Sales history',
             onPressed: _busy || _loading ? null : _openSales,
