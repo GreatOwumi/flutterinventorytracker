@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'merchant_map_screen.dart';
-
+import '../database/supabase_merchant_repository.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../services/product_service.dart';
+import 'merchant_map_screen.dart';
 import 'product_form_screen.dart';
 import 'sell_product_screen.dart';
 import 'sales_history_screen.dart';
@@ -15,10 +15,12 @@ class ProductListScreen extends StatefulWidget {
   const ProductListScreen({
     super.key,
     this.service,
+    this.merchantRepository,
     this.onSignOut,
     this.cloudMode = false,
   });
   final ProductService? service;
+  final SupabaseMerchantRepository? merchantRepository;
   final Future<void> Function()? onSignOut;
   final bool cloudMode;
   @override
@@ -205,7 +207,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
             onPressed: () {
               Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
-                  builder: (_) => const MerchantMapScreen(),
+                  builder: (_) =>
+                      MerchantMapScreen(repository: widget.merchantRepository),
                 ),
               );
             },

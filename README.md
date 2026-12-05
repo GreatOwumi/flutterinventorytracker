@@ -14,14 +14,14 @@ A Flutter inventory and sales app with two explicit storage modes: local SQLite 
 - Sell a product by choosing a quantity and recording cash or transfer payment. The total uses its saved unit price.
 - Save the sale and reduce stock in one transaction; reject insufficient stock and stale prices. Retrying the same checkout uses its original reference to avoid duplicate sales.
 - View sales history with product name, quantity, price, payment method, receipt number, and local date/time. Historical prices and names survive product edits/deletions.
-- Supabase mode adds email/password accounts and account-specific products and sales, protected by Row Level Security.
+- Supabase mode adds email/password accounts and account-specific products, sales, and merchant locations, protected by Row Level Security.
 
 The Sell button records a payment received outside the app. It does not process a bank transfer or charge a card. Stock +/- buttons are manual corrections, not sales.
 
 ## Connect Supabase
 
 1. Create a project at [Supabase Dashboard](https://supabase.com/dashboard).
-2. Open **SQL Editor**, create a query, paste `supabase/migrations/202611040001_inventory_and_sales.sql`, and run it once in a new project. It creates the tables, access policies, and transactional functions. Do not run it over an unrelated existing schema.
+2. In **SQL Editor**, run `supabase/migrations/202611040001_inventory_and_sales.sql` once if the project is new. Then run `supabase/migrations/202611260001_merchants.sql` once. If the project already has this app's inventory and sales schema, apply only the merchants migration.
 3. Open the project's **Connect** dialog for the project URL and publishable key. Keys are also available under **Settings → API Keys**. Use a publishable key (`sb_publishable_...`) or a legacy anon key; never put a secret/service-role key or database password in the app.
 4. Copy `supabase.config.example.json` to `supabase.config.json` and replace its two placeholder values. The real config file is ignored by Git.
 5. Run the configured app:
@@ -40,6 +40,8 @@ flutter build apk --release --dart-define-from-file=supabase.config.json
 The APK is `build/app/outputs/flutter-apk/app-release.apk`. The current Android release build uses the development signing key, suitable for a demonstration; configure your own signing key before app-store distribution.
 
 Create an account in the app. If email confirmation is enabled in Supabase, confirm the email, then return to the app and sign in. Each account has its own shop inventory; creating a second account does not grant access to the first. Shared staff roles are not part of this version. Keep the password private.
+
+In the signed-in app, open **Merchant map** and select **Add merchant**. Enter the business name, address, latitude, and longitude. The map loads the account's saved merchants from Supabase. Each merchant has its own UUID in `public.merchants`.
 
 Supabase mode needs internet. Existing SQLite products remain on the original device and are **not automatically uploaded**. Local mode and cloud mode do not synchronize. Running without any configuration uses local mode and clearly labels it. Incomplete/failed cloud setup shows a startup error rather than silently switching to local storage.
 

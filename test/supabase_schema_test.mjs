@@ -34,12 +34,30 @@ try {
     insert into auth.users values ('${alice}'), ('${bob}');
   `);
   await db.exec(readFileSync(new URL('../supabase/migrations/202611040001_inventory_and_sales.sql', import.meta.url), 'utf8'));
-  check('migration executes in PostgreSQL');
+  await db.exec(readFileSync(new URL('../supabase/migrations/202611260001_merchants.sql', import.meta.url), 'utf8'));
+  check('migrations execute in PostgreSQL');
 
   await db.exec('set role anon;');
   await assert.rejects(query('select * from public.products'), /permission denied/);
+  await assert.rejects(query('select * from public.merchants'), /permission denied/);
   await assert.rejects(record(1, 1), /permission denied/);
   check('anonymous users cannot read inventory or execute a sale');
+
+  await asUser(alice);
+  const addMerchant = (latitude = 6.4281) => query(`
+    insert into public.merchants(id, name, address, latitude, longitude)
+    values ($1, 'Warehouse', 'Lagos', $2, 3.4219) on conflict (id) do nothing
+  `, [reference, latitude]);
+  await addMerchant();
+  await addMerchant();
+  const { rows: merchants } = await query('select id, owner_id from public.merchants');
+  assert.deepEqual(merchants, [{ id: reference, owner_id: alice }]);
+  await assert.rejects(addMerchant(91), /check constraint/);
+  await assert.rejects(query(`insert into public.merchants(owner_id, name, address, latitude, longitude)
+    values ($1, 'Other', 'Lagos', 6.4, 3.4)`, [bob]), /permission denied/);
+  await asUser(bob);
+  assert.equal((await query('select id from public.merchants')).rows.length, 0);
+  check('merchant IDs are stable across retries and records are private to their owner');
 
   await asUser(alice);
   const { rows: [product] } = await query(`insert into public.products(name, category, price, stock, "minStock") values ('Rice', 'Food', 1500, 3, 1) returning id`);

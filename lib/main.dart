@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'database/supabase_merchant_repository.dart';
 import 'database/supabase_product_repository.dart';
 import 'screens/auth_screen.dart';
 import 'screens/product_list_screen.dart';
@@ -71,6 +72,7 @@ class _SessionGate extends StatelessWidget {
         onGenerateRoute: (_) => MaterialPageRoute<void>(
           builder: (_) => ProductListScreen(
             cloudMode: true,
+            merchantRepository: SupabaseMerchantRepository(client),
             service: ProductService(
               repository: SupabaseProductRepository(client),
             ),
